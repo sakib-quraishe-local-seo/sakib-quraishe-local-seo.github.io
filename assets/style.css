@@ -331,6 +331,8 @@ main, .ed-footer { position: relative; z-index: 1; }
 .ed-case-metric { border-radius: 24px; padding: 22px 18px; text-align: center; background: rgba(13,7,20,.44); border: 1px solid var(--line); backdrop-filter: blur(12px); }
 .ed-case-num { display: block; font-family: 'Outfit', sans-serif; font-size: clamp(1.75rem, 3.6vw, 2.75rem); font-weight: 850; line-height: 1.05; background: var(--grad); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: grad-pan 6s linear infinite; overflow-wrap: anywhere; }
 .ed-case-label { display: block; color: var(--muted); font-weight: 700; font-size: .9rem; margin-top: 8px; }
+.ed-case-btn { margin-top: 20px; padding: 11px 19px; font-size: .94rem; color: #200A2B; }
+.ed-case-btn:hover { color: #200A2B; transform: translateY(-2px); }
 .ed-fine-print { color: var(--soft); margin-top: 24px; }
 
 /* FAQ */
