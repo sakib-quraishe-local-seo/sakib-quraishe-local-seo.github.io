@@ -190,14 +190,14 @@
       W = Math.max(rect.width, 1); H = Math.max(rect.height, 1);
       canvas.width = W * dpr; canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.round(Math.min(92, Math.max(34, W * H / 17000)));
-      if (window.innerWidth < 640) count = Math.min(count, 46);
+      var count = Math.round(Math.min(175, Math.max(68, W * H / 8500)));
+      if (window.innerWidth < 640) count = Math.min(count, 88);
       particles = [];
       for (var i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * W, y: Math.random() * H,
-          vx: (Math.random() - .5) * .42, vy: (Math.random() - .5) * .42,
-          r: 1.4 + Math.random() * 2.8, color: COLORS[i % COLORS.length]
+          vx: (Math.random() - .5) * .82, vy: (Math.random() - .5) * .82,
+          r: 1.2 + Math.random() * 2.7, color: COLORS[i % COLORS.length]
         });
       }
     }
@@ -212,8 +212,8 @@
           p.vx += dx / dist * force; p.vy += dy / dist * force;
         }
         p.vx *= .985; p.vy *= .985;
-        if (Math.abs(p.vx) < .08) p.vx += (Math.random() - .5) * .012;
-        if (Math.abs(p.vy) < .08) p.vy += (Math.random() - .5) * .012;
+        if (Math.abs(p.vx) < .17) p.vx += (Math.random() - .5) * .022;
+        if (Math.abs(p.vy) < .17) p.vy += (Math.random() - .5) * .022;
         p.x += p.vx; p.y += p.vy;
         if (p.x < -12) p.x = W + 12; if (p.x > W + 12) p.x = -12;
         if (p.y < -12) p.y = H + 12; if (p.y > H + 12) p.y = -12;
@@ -222,8 +222,8 @@
         for (var j = i + 1; j < particles.length; j++) {
           var a = particles[i], b = particles[j];
           var ddx = a.x - b.x, ddy = a.y - b.y, dd = ddx * ddx + ddy * ddy;
-          if (dd < 12100) {
-            ctx.strokeStyle = 'rgba(255,150,205,' + ((1 - Math.sqrt(dd) / 110) * .20) + ')';
+          if (dd < 10000) {
+            ctx.strokeStyle = 'rgba(255,150,205,' + ((1 - Math.sqrt(dd) / 100) * .16) + ')';
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           }
@@ -390,6 +390,50 @@
       btn.addEventListener('mouseleave', function () { btn.style.transform = ''; });
     });
   }
+
+  // Animated layer inside the two hero cards: drifting orbs + shine sweep
+  // (CSS), cursor spotlight + gentle tilt/parallax (fine pointers).
+  document.querySelectorAll('.ed-hero-copy, .ed-portrait').forEach(function (card) {
+    var fx = document.createElement('div');
+    fx.className = 'hero-card-fx';
+    fx.setAttribute('aria-hidden', 'true');
+    fx.innerHTML = '<span class="hero-inner-orb orb-a"></span>' +
+      '<span class="hero-inner-orb orb-b"></span>' +
+      '<span class="hero-inner-orb orb-c"></span>' +
+      '<span class="hero-shine"></span>';
+    card.insertBefore(fx, card.firstChild);
+    if (!finePointer || reduced) return;
+    var ticking = false, lastEvent = null;
+    card.addEventListener('mousemove', function (e) {
+      lastEvent = e;
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        if (!lastEvent) return;
+        var r = card.getBoundingClientRect();
+        var px = (lastEvent.clientX - r.left) / r.width;
+        var py = (lastEvent.clientY - r.top) / r.height;
+        fx.style.setProperty('--mx', (px * 100) + '%');
+        fx.style.setProperty('--my', (py * 100) + '%');
+        card.style.transition = 'transform .18s ease-out';
+        card.style.transform = 'perspective(1150px) rotateX(' + ((.5 - py) * 3.6).toFixed(2) + 'deg) rotateY(' +
+          ((px - .5) * 4.2).toFixed(2) + 'deg) translateY(-2px)';
+        if (card.classList.contains('ed-portrait') && portraitImg) {
+          portraitImg.style.transform = 'translate(' + ((px - .5) * -11).toFixed(1) + 'px,' +
+            ((py - .5) * -9).toFixed(1) + 'px) scale(1.09)';
+        }
+      });
+    }, { passive: true });
+    card.addEventListener('mouseleave', function () {
+      lastEvent = null;
+      card.style.transition = 'transform .6s cubic-bezier(.2,1.4,.35,1)';
+      card.style.transform = '';
+      if (card.classList.contains('ed-portrait') && portraitImg) {
+        portraitImg.style.transform = 'scale(1.07)';
+      }
+    });
+  });
 
   // 3D tilt + glare on glass cards
   if (finePointer && !reduced) {
